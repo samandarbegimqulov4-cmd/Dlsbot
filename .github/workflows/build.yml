@@ -5,7 +5,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q "DLSBotPro (1).zip"
+        with:
+          fetch-depth: 0
+      - name: Eng yangi zipni ochish
+        run: |
+          latest=""; lt=0
+          for f in *.zip; do
+            t=$(git log -1 --format=%ct -- "$f")
+            if [ "$t" -gt "$lt" ]; then lt=$t; latest="$f"; fi
+          done
+          echo "Zip: $latest"
+          unzip -qo "$latest"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
