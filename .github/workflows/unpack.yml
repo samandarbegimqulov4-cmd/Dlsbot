@@ -1,0 +1,29 @@
+name: Zipni ochish
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Eng yangi zipdan fayllarni chiqarish
+        run: |
+          latest=""; lt=0
+          for f in *.zip; do
+            t=$(git log -1 --format=%ct -- "$f")
+            if [ "$t" -gt "$lt" ]; then lt=$t; latest="$f"; fi
+          done
+          echo "Zip: $latest"
+          mkdir -p /tmp/x
+          unzip -qo "$latest" -d /tmp/x
+          rsync -a --exclude='.github' /tmp/x/DLSBotPro/ ./
+      - name: Saqlash
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Zipdan fayllar ochildi" || echo "o'zgarish yo'q"
+          git push
